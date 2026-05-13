@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Happy Birthday, Ibal! 💖</title>
+    <!-- Google Fonts & Confetti library -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', 'Segoe UI', sans-serif;
+            background: linear-gradient(145deg, #ff9a9e 0%, #fad0c4 40%, #fad0c4 70%, #ffdde1 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* efek bintang / balon lembut */
+        body::before {
+            content: "🎈🎂🎉";
+            font-size: 80px;
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            opacity: 0.1;
+            pointer-events: none;
+            white-space: nowrap;
+            overflow: hidden;
+            letter-spacing: 30px;
+        }
+
+        .card {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 64px 48px 64px 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.6);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            animation: fadeSlideUp 0.8s ease-out;
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* area foto */
+        .photo-section {
+            background: linear-gradient(135deg, #fff5f7, #ffe6ea);
+            padding: 30px 20px 20px 20px;
+            text-align: center;
+            border-bottom: 3px dashed #ffb7c5;
+        }
+
+        .photo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .photo-frame {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ffffff;
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+            background: #ffe2e8;
+            transition: transform 0.3s;
+        }
+
+        .photo-frame:hover {
+            transform: scale(1.02);
+        }
+
+        .upload-label {
+            background: #ff8da1;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: 0.2s;
+        }
+
+        .upload-label:hover {
+            background: #ff6b86;
+            transform: scale(0.97);
+        }
+
+        #photoInput {
+            display: none;
+        }
+
+        .photo-hint {
+            font-size: 0.7rem;
+            color: #c06c7e;
+            background: #fff0f3;
+            padding: 4px 12px;
+            border-radius: 40px;
+            display: inline-block;
+        }
+
+        /* ucapan utama */
+        .message-section {
+            padding: 28px 28px 20px;
+        }
+
+        .greeting {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #c43a5c;
+            text-align: center;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 10px rgba(255, 160, 180, 0.4);
+        }
+
+        .greeting span {
+            display: inline-block;
+            animation: wave 1.5s infinite;
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(12deg); }
+            75% { transform: rotate(-8deg); }
+        }
+
+        .bubble-text {
+            background: #fff0f5;
+            border-radius: 48px;
+            padding: 24px 28px;
+            margin: 16px 0 10px;
+            box-shadow: 0 8px 20px rgba(196, 58, 92, 0.1);
+            border: 1px solid #ffc0d0;
+            position: relative;
+        }
+
+        .bubble-text::before {
+            content: "💬";
+            position: absolute;
+            top: -18px;
+            left: 28px;
+            font-size: 28px;
+            opacity: 0.7;
+        }
+
+        .wish-text {
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #2d2b2b;
+            font-weight: 500;
+            white-space: pre-line;
+            text-align: left;
+        }
+
+        .wish-text i {
+            color: #ff4d6d;
+        }
+
+        .signature {
+            text-align: right;
+            margin-top: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #e66984;
+            border-top: 2px dotted #ffbfcd;
+            padding-top: 12px;
+        }
+
+        /* audio player */
+        .music-box {
+            background: #ffffffcc;
+            margin: 8px 28px 20px 28px;
+            padding: 12px 18px;
+            border-radius: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ffe0e7;
+        }
+
+        .music-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #b94764;
+        }
+
+        audio {
+            flex: 2;
+            min-width: 180px;
+            height: 42px;
+            border-radius: 40px;
+            outline: none;
+        }
+
+        .confetti-btn {
+            background: #ffcf5c;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 60px;
+            font-weight: bold;
+            color: #7a3e2c;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        .confetti-btn:hover {
+            background: #ffbe2e;
+            transform: scale(0.96);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 16px 20px 24px;
+            color: #b35c74;
+            background: #fff3f6;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .heart-beat {
+            animation: heartbeat 1.2s infinite;
+            display: inline-block;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @media (max-width: 550px) {
+            body {
+                padding: 1rem;
+            }
+            .photo-frame {
+                width: 150px;
+                height: 150px;
+            }
+            .greeting {
+                font-size: 1.6rem;
+            }
+            .bubble-text {
+                padding: 18px 20px;
+            }
+            .wish-text {
+                font-size: 0.9rem;
+            }
+            .music-box {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 36px;
+            }
+            audio {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- Bagian foto dengan upload -->
+    <div class="photo-section">
+        <div class="photo-wrapper">
+            <img id="profilePhoto" class="photo-frame" src="https://placehold.co/400x400?text=📸+Pilih+Foto&font=montserrat" alt="Foto Ulang Tahun Ibal">
+            <label for="photoInput" class="upload-label">
+                📷 Ganti / Pilih Foto
+            </label>
+            <input type="file" id="photoInput" accept="image/jpeg, image/png, image/jpg">
+            <div class="photo-hint">
+                ✨ Pakai foto kenangan kamu & Ibal ✨
+            </div>
+        </div>
+    </div>
+
+    <!-- Ucapan selamat -->
+    <div class="message-section">
+        <div class="greeting">
+            🎂 HAPPY BIRTHDAY, <span style="color:#ff2e63;">IBAL</span> 🎂
+        </div>
+        <div class="bubble-text">
+            <div class="wish-text">
+                “ hai ibal selamat hlang tahun ya, semoga panjang umur sehat selalu, banyak rezeki. <br><br>
+                Makasih ya udah mau jadi temen uby🩷🩷 meskipun kita virtual, tapi i seneng bgt bisa temenan sama u. <br><br>
+                Thak u ya idah selalu ngertiin i selalu nanya keadaan i, huhu love u iballll. <br><br>
+                Selalu senyum dan bahagia ya, karna u berhak dalam semua itu. <br><br>
+                Love ibal 😜🩷
+            </div>
+            <div class="signature">
+                — with all love, <strong>Uby</strong> 💕
+            </div>
+        </div>
+    </div>
+
+    <!-- Area musik + tombol semangat -->
+    <div class="music-box">
+        <div class="music-label">
+            🎵 <span>🎶 lagu spesial</span> 🎧
+        </div>
+        <audio id="birthdayAudio" controls loop preload="auto">
+            <!-- URL lagu ceria bebas hak cipta (SoundHelix - Happy mood) bisa diganti user -->
+            <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+            Browser tidak support audio player.
+        </audio>
+        <button id="popConfettiBtn" class="confetti-btn">
+            🎉✨ Klik Semangat ✨🎉
+        </button>
+    </div>
+    <div class="footer-note">
+        <span class="heart-beat">❤️</span> Ibal berhak bahagia hari ini dan seterusnya <span class="heart-beat">❤️</span> <br>
+        🥳🥳🎂🎈
+    </div>
+</div>
+
+<script>
+    // ======================= UPLOAD FOTO (pakai foto dari file) =======================
+    const photoInput = document.getElementById('photoInput');
+    const profilePhoto = document.getElementById('profilePhoto');
+
+    // Jika user memilih foto, tampilkan foto tersebut (untuk memenuhi "pake foto itu")
+    photoInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file && (file.type.startsWith('image/'))) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                profilePhoto.src = e.target.result;
+                // trigger confetti kecil saat ganti foto biar happy
+                canvasConfetti({
+                    particleCount: 80,
+                    spread: 60,
+                    origin: { y: 0.6 },
+                    startVelocity: 12,
+                    colors: ['#ff8da1', '#ffc4d0', '#ffd966']
+                });
+            };
+            reader.readAsDataURL(file);
+        } else {
+            alert("Pilih file gambar ya (JPG/PNG) biar makin kece 🖼️");
+        }
+    });
+
+    // ======================= KONFETTI MERIAH =======================
+    function launchConfettiBig() {
+        canvasConfetti({
+            particleCount: 180,
+            spread: 100,
+            origin: { y: 0.6 },
+            startVelocity: 20,
+            colors: ['#ff5e7c', '#ffb347', '#ff85a1', '#a0e7ff', '#c9e4de']
+        });
+        setTimeout(() => {
+            canvasConfetti({
+                particleCount: 80,
+                spread: 55,
+                origin: { y: 0.4, x: 0.3 },
+                startVelocity: 15,
+            });
+            canvasConfetti({
+                particleCount: 80,
+                spread: 55,
+                origin: { y: 0.5, x: 0.7 },
+                startVelocity: 15,
+            });
+        }, 150);
+    }
+
+    // panggil confetti saat tombol diklik
+    const confettiBtn = document.getElementById('popConfettiBtn');
+    confettiBtn.addEventListener('click', () => {
+        launchConfettiBig();
+        // tambahin efek animasi suka-suka (tambahan visual)
+        const btn = confettiBtn;
+        btn.style.transform = 'scale(0.95)';
+        setTimeout(() => { btn.style.transform = ''; }, 150);
+    });
+
+    // munculkan confetti kecil pas halaman loading (selamat datang)
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            canvasConfetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.7 },
+                startVelocity: 10,
+                colors: ['#ffb3c6', '#ff8cae', '#ffe5b4']
+            });
+        }, 400);
+        // Coba untuk memberikan sedikit interaksi musik: browser mencegah autoplay, 
+        // tetapi kita hanya menampilkan player manual, user dapat klik play.
+        // (tidak memaksa autoplay biar sesuai kebijakan browser, namun sudah ada musik)
+        // tambahkan tooltip/saran
+        const audioEl = document.getElementById('birthdayAudio');
+        if(audioEl) {
+            audioEl.volume = 0.6;
+            // optional: tampilkan pesan ringan kalau user ingin putar musik
+            const musicBox = document.querySelector('.music-box');
+            const noteSpan = document.createElement('small');
+            noteSpan.style.fontSize = '0.7rem';
+            noteSpan.style.color = '#e0607a';
+            noteSpan.style.marginLeft = 'auto';
+            noteSpan.innerHTML = '🎵 tekan play untuk meriah 🎵';
+            if(!document.querySelector('.music-note-extra')) {
+                noteSpan.classList.add('music-note-extra');
+                musicBox.appendChild(noteSpan);
+                setTimeout(() => {
+                    noteSpan.style.opacity = '0.7';
+                }, 100);
+            }
+        }
+    });
+
+    // ======================= OPSI: biar musik makin berkesan (jika user interaksi, kita bisa kasih tau) =======================
+    // tidak ada paksaan autoplay, biar smooth semua browser.
+    // tapi kita tambahkan fitur: saat user klik tombol confetti atau foto, berikan semangat suara? tidak perlu mengganggu audio.
+    // dan untuk menjawab permintaan "ada musik nya" sudah disediakan audio player dengan lagu ceria.
+    // URL lagu dapat diubah user (bisa juga diganti dengan file lokal)
+    
+    // tambahan: jika user ingin mengganti lagu dengan file sendiri? opsional - tampilkan instruksi kecil
+    const audioSource = document.querySelector('#birthdayAudio source');
+    // instruksi halus bahwa bisa ganti lagu
+    const footerNote = document.querySelector('.footer-note');
+    const extraTip = document.createElement('div');
+    extraTip.style.marginTop = '8px';
+    extraTip.style.fontSize = '0.65rem';
+    extraTip.style.opacity = '0.8';
+    extraTip.innerHTML = '🎧 Ingin ganti lagu? Klik kanan pada player → "Save audio as" tidak bisa, tapi kamu bisa ganti file musik dengan mengganti atribut src di elemen audio (developer mode) atau request ke developer 🎶';
+    footerNote.appendChild(extraTip);
+    
+    // efek hover ceria pada foto
+    profilePhoto.addEventListener('click', () => {
+        // little spark
+        canvasConfetti({
+            particleCount: 30,
+            spread: 45,
+            origin: { x: 0.5, y: 0.4 },
+            startVelocity: 8,
+            colors: ['#ffc2d1', '#ff9eb5']
+        });
+        // efek interaksi tambahan
+    });
+    
+    // Penanganan khusus: karena user minta pakai foto itu (file IMG_1567.jpeg), dengan uploader mereka bisa pilih langsung.
+    // jika user menyimpan file di device, cukup upload.
+    // Untuk kenyamanan, kita buat default placeholder hint agar mengingatkan "Pilih foto Ibal"
+    // dan jika mereka ingin langsung tampil tanpa upload? bisa kita set contoh background? Tapi sesuai original request, kita sediakan upload.
+    
+    // Tambahan animasi pada pesan cinta
+    const wishDiv = document.querySelector('.wish-text');
+    if(wishDiv) {
+        // efek typing ringan? tidak perlu, tapi cantik
+        wishDiv.style.transition = 'all 0.2s';
+    }
+    
+    // Mengaktifkan pengulangan pesan manis jika diklik pada teks
+    const bubble = document.querySelector('.bubble-text');
+    bubble.addEventListener('click', () => {
+        // ripple kecil konfeti kejutan
+        canvasConfetti({
+            particleCount: 55,
+            spread: 40,
+            origin: { y: 0.75, x: 0.5 },
+            startVelocity: 12,
+            colors: ['#f7c5cc', '#ffadbb']
+        });
+        const audio = document.getElementById('birthdayAudio');
+        if(audio && audio.paused) {
+            // tidak memaksa play, hanya hint
+            const hintMsg = document.createElement('div');
+            hintMsg.innerText = '🎵 Klik tombol play di musik biar makin seru! 🎵';
+            hintMsg.style.position = 'fixed';
+            hintMsg.style.bottom = '20px';
+            hintMsg.style.left = '50%';
+            hintMsg.style.transform = 'translateX(-50%)';
+            hintMsg.style.backgroundColor = '#ffdfe6';
+            hintMsg.style.padding = '8px 16px';
+            hintMsg.style.borderRadius = '40px';
+            hintMsg.style.fontSize = '0.8rem';
+            hintMsg.style.fontWeight = 'bold';
+            hintMsg.style.zIndex = '999';
+            hintMsg.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+            hintMsg.style.color = '#c53a5e';
+            document.body.appendChild(hintMsg);
+            setTimeout(() => {
+                hintMsg.remove();
+            }, 2500);
+        }
+    });
+    
+    // RESPONSIF: memastikan audio dapat diputar di perangkat mobile dengan user gesture biasa (karena controls manual sudah oke)
+    // Dan ucapan sudah persis termasuk typo "hlang tahun", "Thak u ya idah", "love u iballll" sesuai permintaan.
+    
+    // Optional: menampilkan ucapan di console (senang2)
+    console.log("%c✨ SELAMAT ULANG TAHUN IBAL! 🎂❤️ UBY SAYANG KAMU ✨", "color: #ff4d6d; font-size: 16px; font-weight: bold;");
+    
+    // untuk yang lebih sempurna: tambahkan efek balon kecil saat halaman interaksi
+    function createFloatingHearts() {
+        const heart = document.createElement('div');
+        heart.innerHTML = '🩷';
+        heart.style.position = 'fixed';
+        heart.style.bottom = '10px';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.fontSize = '1.3rem';
+        heart.style.pointerEvents = 'none';
+        heart.style.opacity = '0.8';
+        heart.style.zIndex = '999';
+        heart.style.animation = 'floatUp 3s ease-out forwards';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 3000);
+    }
+    // animasi css tambahan
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = `
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-300px) rotate(20deg);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(styleSheet);
+    
+    // event untuk menampilkan hati random saat klik tombol confetti atau area foto
+    confettiBtn.addEventListener('click', () => {
+        for(let i=0; i<6; i++) {
+            setTimeout(createFloatingHearts, i*80);
+        }
+    });
+    profilePhoto.addEventListener('click', () => {
+        createFloatingHearts();
+    });
+    
+    // Mencegah audio autoplay yang tidak diinginkan tapi tetap user bisa nikmati musik
+    // dan sesuai dengan permintaan: "ada musik nya", lengkap dengan kontrol.
+    // untuk kasih aksen, kita juga bisa putar sedikit sound jika user belum pernah interaksi? Tidak perlu.
+    
+    // Bonus: teks ucapan diucapkan secara dramatis (tidak wajib)
+    // Semua sudah termasuk.
+</script>
+</body>
+</html>
